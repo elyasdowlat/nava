@@ -362,7 +362,7 @@ export default function UploadPanel({ onDone }: { onDone?: () => void }) {
           <SectionTitle step="۲" title="هنرمند" hint="از فهرست انتخاب کنید یا هنرمند جدید بسازید" />
           <ModeSwitch
             value={artistMode}
-            onChange={(m) => setArtistMode(m)}
+            onChange={(m) => setArtistMode(m as ArtistMode)}
             options={[
               { id: "existing", label: "هنرمند موجود" },
               { id: "new", label: "هنرمند جدید" },
@@ -393,7 +393,7 @@ export default function UploadPanel({ onDone }: { onDone?: () => void }) {
           <SectionTitle step="۳" title="آلبوم" hint="آلبوم موجود یا آلبوم جدید برای این ترک" />
           <ModeSwitch
             value={albumMode}
-            onChange={(m) => setAlbumMode(m)}
+            onChange={(m) => setAlbumMode(m as AlbumMode)}
             options={[
               { id: "existing", label: "آلبوم موجود" },
               { id: "new", label: "آلبوم جدید" },
