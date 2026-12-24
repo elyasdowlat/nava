@@ -34,26 +34,46 @@ builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptio
 builder.Services.Configure<SmsOptions>(builder.Configuration.GetSection(SmsOptions.SectionName));
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 
-// --- DbContext (SQL Server) ---
+// --- DbContext (SQL Server در Production — SQLite در Development برای راه‌اندازی سریع) ---
+// در Development با تنظیم "Database:Provider": "Sqlite" نیازی به SQL Server نیست؛
+// دیتابیس SQLite با EnsureCreated ساخته می‌شود (nava-dev.db).
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "SqlServer";
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default در پیکربندی یافت نشد.");
 
 builder.Services.AddDbContext<NavaDbContext>(options =>
 {
-    options.UseSqlServer(connectionString, sql =>
+    var useSqlite = builder.Environment.IsDevelopment()
+                    && databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase);
+
+    if (useSqlite)
     {
-        sql.MigrationsAssembly(typeof(NavaDbContext).Assembly.FullName);
-        sql.EnableRetryOnFailure(
-            maxRetryCount: 3,
-            maxRetryDelay: TimeSpan.FromSeconds(5),
-            errorNumbersToAdd: null);
-    });
+        options.UseSqlite(builder.Configuration.GetConnectionString("Sqlite") ?? "Data Source=nava-dev.db");
+    }
+    else
+    {
+        options.UseSqlServer(connectionString, sql =>
+        {
+            sql.MigrationsAssembly(typeof(NavaDbContext).Assembly.FullName);
+            sql.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+        });
+    }
 
     if (builder.Environment.IsDevelopment())
     {
         options.EnableDetailedErrors();
         options.EnableSensitiveDataLogging();
     }
+});
+
+// --- آپلود فایل‌های بزرگ (موزیک تا ۱۰۰ مگابایت) ---
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
+{
+    o.MultipartBodyLengthLimit = 105_000_000;
+    o.ValueLengthLimit = 105_000_000;
 });
 
 // --- SMS Provider (انتخاب پویا از پیکربندی) ---
@@ -155,6 +175,15 @@ if (builder.Environment.IsProduction())
 }
 
 var app = builder.Build();
+
+// --- حالت SQLite در Development: ساخت خودکار دیتابیس برای اجرای بدون SQL Server ---
+if (app.Environment.IsDevelopment()
+    && databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<NavaDbContext>();
+    db.Database.EnsureCreated();
+}
 
 // --- Middleware pipeline ---
 // Static files — serving sample audio from wwwroot/samples/

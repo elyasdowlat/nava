@@ -77,6 +77,12 @@ _data/audio/
 _data/covers/
 backend/src/Nava.Api/wwwroot/seed/
 
+# --- SQLite dev database & runtime uploads ---
+*.db
+*.db-shm
+*.db-wal
+backend/src/Nava.Api/wwwroot/uploads/
+
 # --- Skills & sandbox internal ---
 skills/
 

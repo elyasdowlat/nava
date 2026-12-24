@@ -3,9 +3,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { api } from "@/lib/api";
-import { TrackList } from "@/components/Cards";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth";
 import { usePlayer } from "@/lib/player-store";
@@ -15,7 +14,8 @@ export default function PlaylistPage() {
   const playlistId = params.id;
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [addingTrackId, setAddingTrackId] = useState("");
+  const [search, setSearch] = useState("");
+  const [justAddedIds, setJustAddedIds] = useState<string[]>([]);
 
   const { data: playlist, isLoading, error } = useQuery({
     queryKey: ["playlist-detail", playlistId],
@@ -30,13 +30,23 @@ export default function PlaylistPage() {
 
   const addTrackMutation = useMutation({
     mutationFn: (trackId: string) => api.addTracksToPlaylist(playlistId, [trackId]),
-    onSuccess: () => {
+    onSuccess: (_data, trackId) => {
       queryClient.invalidateQueries({ queryKey: ["playlist-detail", playlistId] });
-      setAddingTrackId("");
+      setJustAddedIds((ids) => [...ids, trackId]);
     },
   });
 
   const play = usePlayer((s) => s.play);
+
+  // --- جستجوی ترک بر اساس عنوان یا نام خواننده ---
+  const deferredSearch = useDeferredValue(search);
+  const searchReady = deferredSearch.trim().length >= 2;
+
+  const searchQuery = useQuery({
+    queryKey: ["playlist-add-search", deferredSearch],
+    queryFn: () => api.search(deferredSearch, 1, 10),
+    enabled: !!playlist && user?.id === playlist.userId && searchReady,
+  });
 
   if (isLoading) {
     return <div className="container-app py-20 text-center text-fg-muted">بارگذاری…</div>;
@@ -55,6 +65,8 @@ export default function PlaylistPage() {
 
   const isOwner = user?.id === playlist.userId;
   const tracks = playlist.items.map((i) => i.track);
+  const existingTrackIds = new Set(playlist.items.map((i) => i.trackId));
+  const searchResults = searchQuery.data?.tracks ?? [];
 
   return (
     <div className="container-app py-6 md:py-10">
@@ -105,7 +117,12 @@ export default function PlaylistPage() {
                         {i + 1}
                       </button>
                       <div className="min-w-0">
-                        <div className="truncate text-fg">{item.track.title}</div>
+                        <Link
+                          href={`/track/${item.track.id}`}
+                          className="block truncate text-fg hover:text-accent hover:underline"
+                        >
+                          {item.track.title}
+                        </Link>
                         <Link
                           href={`/artist/${item.track.artistId ?? item.track.albumId}`}
                           className="truncate text-xs text-fg-muted hover:text-fg"
@@ -136,34 +153,78 @@ export default function PlaylistPage() {
             <p className="text-sm text-fg-muted">پلی‌لیست خالی است.</p>
             {isOwner && (
               <p className="mt-2 text-xs text-fg-subtle">
-                با راست‌کلیک روی هر ترک در صفحات آلبوم/هنرمند، آن را به این پلی‌لیست اضافه کن.
+                از بخش «افزودن ترک با جستجو» در پایین صفحه، موسیقی را با عنوان یا نام خواننده پیدا و اضافه کن.
               </p>
             )}
           </div>
         )}
       </section>
 
-      {/* Quick add track (by ID) — for owner */}
+      {/* Add track by search (title / artist) — for owner */}
       {isOwner && (
         <section className="border-t border-border pt-6">
-          <h2 className="mb-3 text-sm font-medium text-fg-muted">افزودن سریع با ID ترک</h2>
-          <div className="flex gap-2">
+          <h2 className="mb-3 text-sm font-medium text-fg-muted">افزودن ترک با جستجو</h2>
+          <div className="relative max-w-md">
+            <span className="absolute right-3 top-2.5 text-fg-subtle">⌕</span>
             <input
               type="text"
-              value={addingTrackId}
-              onChange={(e) => setAddingTrackId(e.target.value)}
-              placeholder="Guid ترک"
-              className="flex-1 rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent/50"
-              dir="ltr"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="عنوان موسیقی یا نام خواننده…"
+              className="w-full rounded-md border border-border bg-bg-elevated px-9 py-2 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent/50"
             />
-            <Button
-              onClick={() => addingTrackId && addTrackMutation.mutate(addingTrackId)}
-              loading={addTrackMutation.isPending}
-              disabled={!addingTrackId}
-            >
-              افزودن
-            </Button>
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="absolute left-2 top-2 rounded px-1.5 text-fg-subtle hover:text-fg"
+                title="پاک‌کردن جستجو"
+              >
+                ✕
+              </button>
+            )}
           </div>
+
+          {search.trim().length >= 2 && (
+            <div className="mt-4 max-w-2xl rounded-md border border-border bg-bg-elevated">
+              {searchQuery.isLoading ? (
+                <div className="px-4 py-3 text-xs text-fg-muted">در حال جستجو…</div>
+              ) : searchResults.length === 0 ? (
+                <div className="px-4 py-3 text-xs text-fg-muted">
+                  ترکی با این عنوان یا نام خواننده پیدا نشد.
+                </div>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {searchResults.map((t) => {
+                    const alreadyIn = existingTrackIds.has(t.id) || justAddedIds.includes(t.id);
+                    return (
+                      <li key={t.id} className="grid grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <div className="truncate text-fg">{t.title}</div>
+                          <div className="truncate text-xs text-fg-muted">
+                            {t.artistName} • {t.albumTitle}
+                          </div>
+                        </div>
+                        {alreadyIn ? (
+                          <span className="shrink-0 rounded-md bg-success/10 px-2.5 py-1 text-xs text-success">
+                            ✓ در پلی‌لیست
+                          </span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            loading={addTrackMutation.isPending && addTrackMutation.variables === t.id}
+                            onClick={() => addTrackMutation.mutate(t.id)}
+                          >
+                            + افزودن
+                          </Button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
         </section>
       )}
 

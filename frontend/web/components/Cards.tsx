@@ -90,9 +90,12 @@ export function TrackRow({
       </button>
 
       <div className="min-w-0 flex flex-col">
-        <span className={`truncate ${isCurrent ? "text-accent" : "text-fg"}`}>
+        <Link
+          href={`/track/${track.id}`}
+          className={`truncate ${isCurrent ? "text-accent" : "text-fg"} hover:underline`}
+        >
           {track.title}
-        </span>
+        </Link>
         <span className="truncate text-xs text-fg-muted">{track.artistName}</span>
       </div>
 

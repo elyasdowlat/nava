@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePlayer, formatDuration } from "@/lib/player-store";
 import { useEffect, useRef, useState } from "react";
 
@@ -60,7 +61,9 @@ export function PlayerBar({ onToggleLyrics }: { onToggleLyrics?: () => void }) {
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-medium text-fg">{currentTrack.title}</div>
+            <Link href={`/track/${currentTrack.id}`} className="block truncate text-xs font-medium text-fg hover:text-accent">
+              {currentTrack.title}
+            </Link>
             <div className="truncate text-[10px] text-fg-muted">{currentTrack.artistName}</div>
           </div>
         </div>

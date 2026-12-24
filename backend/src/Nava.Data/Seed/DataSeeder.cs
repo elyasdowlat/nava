@@ -220,6 +220,24 @@ public static class DataSeeder
             await db.SaveChangesAsync();
         }
 
+        // --- کاربر ادمین برای مدیریت کاتالوگ (آپلود موزیک و ...) ---
+        if (!await db.Users.AnyAsync(u => u.Role == UserRole.Admin))
+        {
+            db.Users.Add(new User
+            {
+                Email = "admin@nava.example",
+                Username = "admin",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin123", 12),
+                DisplayName = "مدیر نوا",
+                Locale = "fa",
+                Theme = "dark",
+                Role = UserRole.Admin,
+                SubscriptionTier = Nava.Core.Enums.SubscriptionTier.Premium,
+                SubscriptionExpiresAt = DateTime.UtcNow.AddYears(10)
+            });
+            await db.SaveChangesAsync();
+        }
+
         // --- تبلیغات نمونه ---
         if (!await db.Ads.AnyAsync())
         {

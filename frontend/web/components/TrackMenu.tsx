@@ -153,15 +153,26 @@ export function TrackContextMenu({
                       + افزودن به پلی‌لیست
                     </button>
                   </li>
-                  <li className="border-t border-border">
+                  <li>
                     <Link
-                      href={`/artist/${track.artistId ?? track.albumId}`}
+                      href={`/track/${track.id}`}
                       onClick={() => setOpen(false)}
                       className="block px-3 py-2 text-fg hover:bg-bg-hover"
                     >
-                      ← هنرمند
+                      ← صفحهٔ ترک
                     </Link>
                   </li>
+                  {track.artistId ? (
+                    <li className="border-t border-border">
+                      <Link
+                        href={`/artist/${track.artistId}`}
+                        onClick={() => setOpen(false)}
+                        className="block px-3 py-2 text-fg hover:bg-bg-hover"
+                      >
+                        ← هنرمند
+                      </Link>
+                    </li>
+                  ) : null}
                   <li>
                     <Link
                       href={`/album/${track.albumId}`}
