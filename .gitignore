@@ -1,0 +1,85 @@
+# =====================================
+# Nava Monorepo - .gitignore
+# =====================================
+
+# --- Secrets & env ---
+.env
+.env.local
+.env.*.local
+appsettings.Secrets.json
+appsettings.*.Secrets.json
+*.env.local
+
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.userprefs
+*.cache
+*.dll
+*.pdb
+*.exe
+project.lock.json
+project.fragment.lock.json
+artifacts/
+Properties/launchSettings.json.user
+
+# --- Node / TS ---
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+.expo/
+dist/
+build/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+next-env.d.ts
+
+# --- React Native / Expo ---
+.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+android/
+ios/
+.gradle/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Test coverage ---
+coverage/
+coverage.xml
+*.coverage
+*.coveragexml
+
+# --- Generated sample data ---
+_data/audio/
+_data/covers/
+backend/src/Nava.Api/wwwroot/seed/
+
+# --- Skills & sandbox internal ---
+skills/
+
+# --- OS / misc ---
+*.tmp
+*.bak

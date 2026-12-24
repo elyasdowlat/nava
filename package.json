@@ -1,0 +1,25 @@
+{
+  "name": "nava-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nava — independent music discovery & streaming service (web + Android)",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @nava/web dev",
+    "build:web": "pnpm --filter @nava/web build",
+    "lint:web": "pnpm --filter @nava/web lint",
+    "dev:mobile": "pnpm --filter @nava/mobile start",
+    "build:mobile:android": "pnpm --filter @nava/mobile run android",
+    "lint:mobile": "pnpm --filter @nava/mobile lint",
+    "dev:api": "cd backend && dotnet run --project src/Nava.Api",
+    "build:api": "cd backend && dotnet build",
+    "test:api": "cd backend && dotnet test",
+    "lint": "pnpm --filter '*' lint",
+    "typecheck": "pnpm --filter '*' typecheck",
+    "test": "pnpm --filter '*' test"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

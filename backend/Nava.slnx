@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nava.Api/Nava.Api.csproj" />
+    <Project Path="src/Nava.Core/Nava.Core.csproj" />
+    <Project Path="src/Nava.Data/Nava.Data.csproj" />
+    <Project Path="src/Nava.Services/Nava.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nava.Tests/Nava.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* =====================================================
+   Nava — Dark Premium Theme
+   بخش ۹.۳ سند MVP-SPEC: ریسپانسیو mobile-first، RTL
+   ===================================================== */
+
+@theme {
+  /* Background shades (dark premium) */
+  --color-bg: #0b0d12;
+  --color-bg-elevated: #141821;
+  --color-bg-muted: #1a1f2b;
+  --color-bg-hover: #232936;
+
+  /* Foreground / text */
+  --color-fg: #f3f4f8;
+  --color-fg-muted: #a7adb8;
+  --color-fg-subtle: #6b7280;
+
+  /* Accent (purple-ish premium) */
+  --color-accent: #a78bfa;
+  --color-accent-strong: #8b5cf6;
+  --color-accent-soft: #c4b5fd;
+
+  /* Semantic colors */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  /* Border */
+  --color-border: #232936;
+  --color-border-strong: #2d3548;
+
+  /* Typography */
+  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+/* RTL-aware scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* Utility: container max-width for desktop-first */
+@utility container-app {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+    max-width: 1280px;
+  }
+  @media (min-width: 1280px) {
+    max-width: 1440px;
+  }
+}

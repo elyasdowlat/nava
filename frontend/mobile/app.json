@@ -1,0 +1,92 @@
+{
+  "expo": {
+    "name": "نوا",
+    "slug": "nava",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0d12",
+    "primaryColor": "#a78bfa",
+    "scheme": "nava",
+
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0b0d12"
+    },
+
+    "ios": {
+      "bundleIdentifier": "com.nava.app",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "UIBackgroundModes": ["audio"],
+        "UISupportsTrueCallStatus": true,
+        "NSAppleMusicUsageDescription": "نوا برای پخش موسیقی از کتابخانهٔ خود استفاده می‌کند.",
+        "CFBundleDisplayName": "نوا",
+        "CFBundleLocalizations": ["fa", "en"],
+        "CFBundleDevelopmentRegion": "fa",
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIRequiresFullScreen": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
+        "UIStatusBarHidden": false,
+        "UIViewControllerBasedStatusBarAppearance": true,
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true,
+          "NSExceptionDomains": {
+            "localhost": {
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            }
+          }
+        }
+      }
+    },
+
+    "android": {
+      "package": "com.nava.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0b0d12",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "minSdkVersion": 26
+    },
+
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+
+    "plugins": [
+      "expo-router",
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "newArchEnabled": true
+          },
+          "android": {
+            "newArchEnabled": true
+          }
+        }
+      ]
+    ],
+
+    "extra": {
+      "apiBaseUrl": "http://10.0.2.2:5045",
+      "router": {
+        "origin": false
+      }
+    }
+  }
+}

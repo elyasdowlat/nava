@@ -1,0 +1,10 @@
+### Nava API — نمونه‌های HTTP
+
+### Health
+GET http://localhost:5045/health
+
+### App Info (عمومی، بدون احراز هویت)
+GET http://localhost:5045/config/app-info
+
+### Dev: آخرین OTP (فقط Development)
+GET http://localhost:5045/dev/otp/latest?phone=09120000000
